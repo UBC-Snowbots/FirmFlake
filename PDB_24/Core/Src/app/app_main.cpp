@@ -27,6 +27,8 @@ uint32_t ADC3_ReadVref_mV(void);
 float previous_calibration_time;
 float current_time;
 
+void recalibrate_adcs(void);
+
 ClockSTM32G4XX clock;
 Timer minute_timer(clock, true);
 Timer second_timer(clock, true);
@@ -46,7 +48,7 @@ static void send_heartbeat(void)
     msg_t msg = {};
     msg.type = MSG_TYPE__HEARTBEAT;
     msg.payload.heartbeat.timestamp_ms = HAL_GetTick();
-    send_message(uart4, msg);
+    uart4.send_message(msg);
 }
 
 // TODO: move this thingy to some other thing, better software practice i think 
@@ -144,9 +146,7 @@ extern "C" void app_main(void)
   adc_arm.init();
   adc_chassis.init();
   adc_misc.init();
-  HAL_ADCEx_Calibration_Start(&hadc1, ADC_SINGLE_ENDED);
-  HAL_ADCEx_Calibration_Start(&hadc2, ADC_SINGLE_ENDED);
-  HAL_ADCEx_Calibration_Start(&hadc3, ADC_SINGLE_ENDED);
+  recalibrate_adcs();
   
   // Setting timers 
   if (!minute_timer.init()) Error_Handler();
@@ -162,9 +162,7 @@ extern "C" void app_main(void)
     // Run re-calibration every minute or so
     // This is to prevent temperature drift from affecting readings
     if (minute_timer.expired()) {
-      HAL_ADCEx_Calibration_Start(&hadc1, ADC_SINGLE_ENDED);
-      HAL_ADCEx_Calibration_Start(&hadc2, ADC_SINGLE_ENDED);
-      HAL_ADCEx_Calibration_Start(&hadc3, ADC_SINGLE_ENDED);
+      recalibrate_adcs();
     }
     
     // Heartbeat? for PDB Debug Light 
@@ -237,4 +235,17 @@ uint32_t ADC3_ReadVref_mV(void)
         raw,
         ADC_RESOLUTION_12B
     );
+}
+
+void recalibrate_adcs(void) {
+  if (HAL_ADC_Stop(&hadc1) != HAL_OK ||
+    HAL_ADC_Stop(&hadc2) != HAL_OK ||
+    HAL_ADC_Stop(&hadc3) != HAL_OK)
+    Error_Handler();
+  
+  
+  if (HAL_ADCEx_Calibration_Start(&hadc1, ADC_SINGLE_ENDED) != HAL_OK || 
+    HAL_ADCEx_Calibration_Start(&hadc2, ADC_SINGLE_ENDED) != HAL_OK || 
+    HAL_ADCEx_Calibration_Start(&hadc3, ADC_SINGLE_ENDED) != HAL_OK) 
+    Error_Handler();
 }
