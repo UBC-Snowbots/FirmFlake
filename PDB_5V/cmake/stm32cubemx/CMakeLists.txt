@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
-# Enable CMake support for ASM and C languages
-enable_language(C ASM)
+# Enable CMake support for ASM, C, and C++ languages
+enable_language(C CXX ASM)
 # STM32CubeMX generated symbols (macros)
 set(MX_Defines_Syms 
 	USE_HAL_DRIVER 
@@ -11,15 +11,16 @@ set(MX_Defines_Syms
 # STM32CubeMX generated include paths
 set(MX_Include_Dirs
     ${CMAKE_CURRENT_SOURCE_DIR}/../../Core/Inc
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/STM32G0xx_HAL_Driver/Inc
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/STM32G0xx_HAL_Driver/Inc/Legacy
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/CMSIS/Device/ST/STM32G0xx/Include
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/CMSIS/Include
+    ${HAL_DRIVERS_PATH}/STM32G0xx_HAL_Driver/Inc
+    ${HAL_DRIVERS_PATH}/STM32G0xx_HAL_Driver/Inc/Legacy
+    ${HAL_DRIVERS_PATH}/CMSIS/Device/ST/STM32G0xx/Include
+    ${HAL_DRIVERS_PATH}/CMSIS/Include
 )
 
 # STM32CubeMX generated application sources
 set(MX_Application_Src
     ${CMAKE_CURRENT_SOURCE_DIR}/../../Core/Src/main.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Core/Src/app/app_main.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/../../Core/Src/stm32g0xx_it.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../../Core/Src/stm32g0xx_hal_msp.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../../Core/Src/sysmem.c
@@ -30,24 +31,24 @@ set(MX_Application_Src
 # STM32 HAL/LL Drivers
 set(STM32_Drivers_Src
     ${CMAKE_CURRENT_SOURCE_DIR}/../../Core/Src/system_stm32g0xx.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/STM32G0xx_HAL_Driver/Src/stm32g0xx_hal_adc.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/STM32G0xx_HAL_Driver/Src/stm32g0xx_hal_adc_ex.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/STM32G0xx_HAL_Driver/Src/stm32g0xx_ll_adc.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/STM32G0xx_HAL_Driver/Src/stm32g0xx_hal_rcc.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/STM32G0xx_HAL_Driver/Src/stm32g0xx_hal_rcc_ex.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/STM32G0xx_HAL_Driver/Src/stm32g0xx_ll_rcc.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/STM32G0xx_HAL_Driver/Src/stm32g0xx_hal_flash.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/STM32G0xx_HAL_Driver/Src/stm32g0xx_hal_flash_ex.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/STM32G0xx_HAL_Driver/Src/stm32g0xx_hal_gpio.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/STM32G0xx_HAL_Driver/Src/stm32g0xx_hal_dma.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/STM32G0xx_HAL_Driver/Src/stm32g0xx_hal_dma_ex.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/STM32G0xx_HAL_Driver/Src/stm32g0xx_hal_pwr.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/STM32G0xx_HAL_Driver/Src/stm32g0xx_hal_pwr_ex.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/STM32G0xx_HAL_Driver/Src/stm32g0xx_hal_cortex.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/STM32G0xx_HAL_Driver/Src/stm32g0xx_hal.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/STM32G0xx_HAL_Driver/Src/stm32g0xx_hal_exti.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/STM32G0xx_HAL_Driver/Src/stm32g0xx_hal_uart.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/STM32G0xx_HAL_Driver/Src/stm32g0xx_hal_uart_ex.c
+    ${HAL_DRIVERS_PATH}/STM32G0xx_HAL_Driver/Src/stm32g0xx_hal_adc.c
+    ${HAL_DRIVERS_PATH}/STM32G0xx_HAL_Driver/Src/stm32g0xx_hal_adc_ex.c
+    ${HAL_DRIVERS_PATH}/STM32G0xx_HAL_Driver/Src/stm32g0xx_ll_adc.c
+    ${HAL_DRIVERS_PATH}/STM32G0xx_HAL_Driver/Src/stm32g0xx_hal_rcc.c
+    ${HAL_DRIVERS_PATH}/STM32G0xx_HAL_Driver/Src/stm32g0xx_hal_rcc_ex.c
+    ${HAL_DRIVERS_PATH}/STM32G0xx_HAL_Driver/Src/stm32g0xx_ll_rcc.c
+    ${HAL_DRIVERS_PATH}/STM32G0xx_HAL_Driver/Src/stm32g0xx_hal_flash.c
+    ${HAL_DRIVERS_PATH}/STM32G0xx_HAL_Driver/Src/stm32g0xx_hal_flash_ex.c
+    ${HAL_DRIVERS_PATH}/STM32G0xx_HAL_Driver/Src/stm32g0xx_hal_gpio.c
+    ${HAL_DRIVERS_PATH}/STM32G0xx_HAL_Driver/Src/stm32g0xx_hal_dma.c
+    ${HAL_DRIVERS_PATH}/STM32G0xx_HAL_Driver/Src/stm32g0xx_hal_dma_ex.c
+    ${HAL_DRIVERS_PATH}/STM32G0xx_HAL_Driver/Src/stm32g0xx_hal_pwr.c
+    ${HAL_DRIVERS_PATH}/STM32G0xx_HAL_Driver/Src/stm32g0xx_hal_pwr_ex.c
+    ${HAL_DRIVERS_PATH}/STM32G0xx_HAL_Driver/Src/stm32g0xx_hal_cortex.c
+    ${HAL_DRIVERS_PATH}/STM32G0xx_HAL_Driver/Src/stm32g0xx_hal.c
+    ${HAL_DRIVERS_PATH}/STM32G0xx_HAL_Driver/Src/stm32g0xx_hal_exti.c
+    ${HAL_DRIVERS_PATH}/STM32G0xx_HAL_Driver/Src/stm32g0xx_hal_uart.c
+    ${HAL_DRIVERS_PATH}/STM32G0xx_HAL_Driver/Src/stm32g0xx_hal_uart_ex.c
 )
 
 # Drivers Midllewares

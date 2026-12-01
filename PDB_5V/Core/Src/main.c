@@ -21,8 +21,6 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include <string.h>
-#include <stdio.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -32,12 +30,6 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-
-#define ADC_VREF       3.3f
-#define ADC_MAX        4095.0f
-
-#define SENSOR_VZERO   1.65f
-#define SENSOR_SENS    0.050f 
 
 /* USER CODE END PD */
 
@@ -52,14 +44,6 @@ ADC_HandleTypeDef hadc1;
 UART_HandleTypeDef huart1;
 
 /* USER CODE BEGIN PV */
-
-uint32_t adc_value;
-
-float sensor_voltage;
-float current_A;
-
-char uart_message[100];
-
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -68,7 +52,7 @@ static void MX_GPIO_Init(void);
 static void MX_ADC1_Init(void);
 static void MX_USART1_UART_Init(void);
 /* USER CODE BEGIN PFP */
-
+void app_main(void);
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -108,12 +92,7 @@ int main(void)
   MX_ADC1_Init();
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
-
-  if (HAL_ADCEx_Calibration_Start(&hadc1) != HAL_OK)
-  {
-    Error_Handler();
-  }
-
+  app_main();
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -121,52 +100,11 @@ int main(void)
   while (1)
   {
     /* USER CODE END WHILE */
+    
     /* USER CODE BEGIN 3 */
-        // Start ADC conversion
-    if (HAL_ADC_Start(&hadc1) == HAL_OK)
-    {
-        // Wait for conversion to finish
-        if (HAL_ADC_PollForConversion(&hadc1, 100) == HAL_OK)
-        {
-            // Read ADC value from PB2
-            adc_value = HAL_ADC_GetValue(&hadc1);
-
-            // Convert ADC reading into voltage
-            sensor_voltage =
-                ((float)adc_value / ADC_MAX) * ADC_VREF;
-
-            // Convert voltage into current (Amperes)
-            current_A =
-                (sensor_voltage - SENSOR_VZERO) / SENSOR_SENS;
-
-            // Convert current to milliamperes
-            int32_t current_mA =
-                (int32_t)(current_A * 1000.0f);
-
-            // Format UART message
-            snprintf(
-                uart_message,
-                sizeof(uart_message),
-                "5V PDB Current: %ld mA\r\n",
-                (long)current_mA
-            );
-
-            // Send current to CoolTerm
-            HAL_UART_Transmit(
-                &huart1,
-                (uint8_t *)uart_message,
-                strlen(uart_message),
-                100
-            );
-        }
-
-        HAL_ADC_Stop(&hadc1);
-    }
-
-    // Update every 500 ms
-    HAL_Delay(500);
-}
-  /* USER CODE END 3 */
+    
+    /* USER CODE END 3 */
+  }
 }
 
 /**

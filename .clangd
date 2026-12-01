@@ -1,0 +1,14 @@
+If:
+  PathMatch: ^PDB_5V/.*
+CompileFlags:
+  CompilationDatabase: PDB_5V/build/Debug
+---
+If:
+  PathMatch: ^PDB_18_12V/.*
+CompileFlags:
+  CompilationDatabase: PDB_18_12V/build/Debug
+---
+If:
+  PathMatch: ^PDB_24/.*
+CompileFlags:
+  CompilationDatabase: PDB_24/build/Debug

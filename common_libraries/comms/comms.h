@@ -43,7 +43,6 @@ enum HardwareErrorType {
     HARDWARE_ERROR_TYPE__INCORRECT_FIRMWARE_VERSION, // Firmware must be re flashed to fix the problem (some board is out of date)
     HARDWARE_ERROR_TYPE__PHYSICALLY_FUCKED, // Something physical broke (wires severed, part overheated) Usually hard to detect
 };
-
  
 // Message structures
 // Every payload must be no more than max payload size (currently 8 bytes)
@@ -91,6 +90,10 @@ typedef struct {
     float ang_vel_degps;
 } MiniRoverVelCmd_t;
 
+typedef struct {
+    float current;
+    float voltage;
+} PDBData_t;
 
 
 
@@ -105,6 +108,7 @@ typedef union {
     PTZVelCmd_t         ptz_vel_cmd;
     PTZFeedback_t       ptz_feedback;
     MiniRoverVelCmd_t   mini_rover_velcmd;
+    PDBData_t           pdb_data;
 
     //* THEN ADD YOUR MESSAGE TYPEDEF TO THIS UNION
 } Payload_t;
@@ -143,6 +147,7 @@ typedef enum {
     MSG_TYPE__PTZ_VEL_CMD,
     MSG_TYPE__PTZ_FEEDBACK,
     MSG_TYPE__MINI_ROVER_VEL_CMD,
+    MSG_TYPE__PDB_DATA,
 
     //* ADD YOUR MESSAGE NAME HERE, FOLLOWING THE NAMING PATTERN
     NUM_MSG_TYPES

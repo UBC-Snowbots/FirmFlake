@@ -2,13 +2,16 @@
 #include "adc.h"
 #include "main.h"
 #include "fdcan.h"
-#include "usart.h"
-// #include "can_stm32g4xx.h"
+#include "can_stm32g4xx.h"
 #include "stm32g4xx_hal_adc_ex.h"
 #include <comms.h>
+
+
 #include <primitive_io_stm32g4xx.hpp>
 #include <timer.hpp>
 #include <clock_stm32g4xx.hpp>
+
+#include "usart.h"
 #include <uart_stm32g4xx.h>
 
 constexpr float ADC_RESOLUTION_FACTOR = ((1UL << 16) - 1);
@@ -34,13 +37,25 @@ Timer minute_timer(clock, true);
 Timer second_timer(clock, true);
 
 // UART 
-void uart_msg_handler(const msg_t&);
+void uart_msg_handler(const encoded_msg_t&);
 UartSTM32G4XX uart4(huart4, uart_msg_handler);
 
 extern "C" void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart) {
   if (huart->Instance == huart4.Instance) {
     uart4.rx_interrupt_callback();
   }
+}
+
+// CAN
+static CanSTM32G4XX can(hfdcan2);
+
+static void send_msg(const msg_t &msg)
+{
+    encoded_msg_t encoded = {};
+    can_msg_t     out     = {};
+    if (encode(&msg, &encoded) && convert_to_can(&encoded, &out)) {
+        can.send(out); // ignore errors for now (bus off / tx full just drops the frame)
+    }
 }
 
 static void send_heartbeat(void)
@@ -155,6 +170,8 @@ extern "C" void app_main(void)
   if (!second_timer.init()) Error_Handler();
   second_timer.set(1000);
 
+  can.init();
+
   while (1) 
   {
     uart4.process_rxbuf();
@@ -192,11 +209,14 @@ extern "C" void app_main(void)
   }
 }
 
-void uart_msg_handler(const msg_t& message) {
+void uart_msg_handler(const encoded_msg_t& encoded_message) {
   // balls 
-  switch (message.type) {
-    case(MSG_TYPE__HEARTBEAT): {
-      __NOP(); // put heartbeat here
+  msg_t message{};
+  if (decode(&encoded_message, &message)){
+    switch (message.type) {
+      case(MSG_TYPE__PDB_DATA): {
+        __NOP(); // put heartbeat here
+      }
     }
   }
 }
