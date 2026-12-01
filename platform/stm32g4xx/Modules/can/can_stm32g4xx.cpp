@@ -1,29 +1,35 @@
 #include "can_stm32g4xx.h"
-#include <platform_defs.h> // CAN_NOMINAL_* bit timing, set per board
+#include <platform_defs.h> // CAN_NOMINAL_* bit timing, fdcan instance etc. set per board. Each app should redefine this file. This is how to configure the board's modules.
 
 
 CanStatus CanSTM32G4XX::init()
 {
     // GPIO is initiated in msp file
-    
-    hfdcan.Instance = FDCAN1;
+
+    // Parameters that must be set regardless of CAN vs CANFD
+    hfdcan.Instance = platform::can::instance;
     hfdcan.Init.ClockDivider = FDCAN_CLOCK_DIV1;
-    hfdcan.Init.FrameFormat = FDCAN_FRAME_CLASSIC;
+    hfdcan.Init.FrameFormat = platform::can::frame_format;
     hfdcan.Init.Mode = FDCAN_MODE_NORMAL;
     hfdcan.Init.AutoRetransmission = DISABLE;
     hfdcan.Init.TransmitPause = DISABLE;
     hfdcan.Init.ProtocolException = DISABLE;
-    hfdcan.Init.NominalPrescaler = CAN_NOMINAL_PRESCALER;
-    hfdcan.Init.NominalSyncJumpWidth = CAN_NOMINAL_SJW;
-    hfdcan.Init.NominalTimeSeg1 = CAN_NOMINAL_SEG1;
-    hfdcan.Init.NominalTimeSeg2 = CAN_NOMINAL_SEG2;
-    hfdcan.Init.DataPrescaler = 1;
-    hfdcan.Init.DataSyncJumpWidth = 1;
-    hfdcan.Init.DataTimeSeg1 = 1;
-    hfdcan.Init.DataTimeSeg2 = 1;
+    hfdcan.Init.NominalPrescaler = platform::can::nominal_prescaler;
+    hfdcan.Init.NominalSyncJumpWidth = platform::can::nominal_sync_jump_width;
+    hfdcan.Init.NominalTimeSeg1 = platform::can::nominal_timeseg_1;
+    hfdcan.Init.NominalTimeSeg2 = platform::can::nominal_timeseg_2;
+    hfdcan.Init.TxFifoQueueMode = FDCAN_TX_FIFO_OPERATION; //FDCAN_TX_QUEUE_OPERATION -> might be better than FIFO, sends lower id msgs first
+    
+    // Data phase parameters. Only used if we are bit rate switching (CANFD only)
+    hfdcan.Init.DataPrescaler = platform::can::data_prescaler;
+    hfdcan.Init.DataSyncJumpWidth = platform::can::data_sync_jump_width;
+    hfdcan.Init.DataTimeSeg1 = platform::can::data_timeseg_1;
+    hfdcan.Init.DataTimeSeg2 = platform::can::data_timeseg_2;
+
+
+    // Filter (you can filter out messages at the controller level. Helpful for busy busses)
     hfdcan.Init.StdFiltersNbr = 0;
     hfdcan.Init.ExtFiltersNbr = 0;
-    hfdcan.Init.TxFifoQueueMode = FDCAN_TX_FIFO_OPERATION; //FDCAN_TX_QUEUE_OPERATION -> might be better than FIFO, sends lower id msgs first
     if (HAL_FDCAN_Init(&hfdcan) != HAL_OK) // Also runs msp init. see stm32g4xx_hal_msp.cpp
     {
         return CanStatus::NOT_OK;

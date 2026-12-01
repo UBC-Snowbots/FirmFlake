@@ -117,6 +117,7 @@ target_include_directories(${PROJECT_NAME} PRIVATE
     ${COMMON_LIBS_PATH}/servo
     ${COMMON_LIBS_PATH}/usr_leds
     ${COMMON_LIBS_PATH}/sensors
+    ${COMMON_LIBS_PATH}/crc
 
     # --- Platform (STM32G4xx). Root holds main_datatypes_stm32g4xx.h ---
     ${PLATFORM_PATH}
