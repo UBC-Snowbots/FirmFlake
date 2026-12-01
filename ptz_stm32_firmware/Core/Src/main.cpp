@@ -50,10 +50,6 @@ ClockSTM32G4XX clock;
 
 // UsrLedControl usr_led_ctl(clock, usrled0, usrled1, usrled2, usrled3);
 
-//TODO find a spot for these
-static constexpr uint32_t PWM_CLOCK_PRESCALER = (CLOCK_FREQ_MHz - 1u);
-static constexpr uint32_t PWM_PERIOD = (1000u - 1u);
-static constexpr uint32_t DUTY_FULL = (PWM_PERIOD + 1u); // 1000 = 100%
 
 FDCAN_HandleTypeDef hfdcan1;
 TIM_HandleTypeDef htim2;
