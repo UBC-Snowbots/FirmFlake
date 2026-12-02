@@ -63,8 +63,9 @@ static void send_heartbeat(void)
     msg_t msg = {};
     msg.type = MSG_TYPE__HEARTBEAT;
     msg.payload.heartbeat.timestamp_ms = HAL_GetTick();
-    uart4.send_message(msg);
+    send_msg(msg);
 }
+
 
 // TODO: move this thingy to some other thing, better software practice i think 
 struct ADC_Data {
@@ -115,8 +116,8 @@ extern "C" void app_main(void)
 {
   /* UART Init */
   uart4.init();
-  comms_set_device_id(DEVICE_ID__MINI_ROVER); // encode() refuses to send without this
-
+  comms_set_device_id(DEVICE_ID__PDB_24V); // encode() refuses to send without this
+  // comms_set_device_id(DEVICE_ID__PDB_24V);
 
   /* ADC Init */
   ADC_Data v_bat = {0};
@@ -210,15 +211,21 @@ extern "C" void app_main(void)
 }
 
 void uart_msg_handler(const encoded_msg_t& encoded_message) {
-  // balls 
-  msg_t message{};
-  if (decode(&encoded_message, &message)){
-    switch (message.type) {
-      case(MSG_TYPE__PDB_DATA): {
-        __NOP(); // put heartbeat here
-      }
-    }
+  // since this passed CRC-16/CCIT-FALSE, bounce it over to CAN 
+  can_msg_t frame = {};
+  if (convert_to_can(&encoded_message, &frame)) {
+    can.send(frame);
   }
+  can.send(frame);
+  // balls 
+  // msg_t message{};
+  // if (decode(&encoded_message, &message)){
+  //   switch (message.type) {
+  //     case(MSG_TYPE__PDB_DATA): {
+  //       __NOP(); // put heartbeat here
+  //     }
+  //   }
+  // }
 }
 
 #define VREFINT_SAMPLE_COUNT 32U

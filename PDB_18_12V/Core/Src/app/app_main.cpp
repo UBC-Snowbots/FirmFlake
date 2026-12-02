@@ -30,7 +30,6 @@ void uart_msg_handler(const encoded_msg_t& encoded_message) {
 
 UartSTM32G0XX uart1(huart1, uart_msg_handler);
 
-PDBData_t data_packet = {};
 
 uint32_t read_adc_channel(uint32_t channel)
 {
@@ -97,7 +96,7 @@ extern "C" void app_main(void)
     if (uart1.init() != UartStatus::OK) {
         Error_Handler();
     }
-    comms_set_device_id(DEVICE_ID__MINI_ROVER);
+    comms_set_device_id(DEVICE_ID__PDB_18_12V);
 
     if (HAL_ADCEx_Calibration_Start(&hadc1) != HAL_OK) {
         Error_Handler();
@@ -118,30 +117,23 @@ extern "C" void app_main(void)
             ((voltage_12v - SENSOR_VZERO) / SENSOR_SENS) * 1000.0f);
         
         const int32_t current_18v = (current_18v_ma / 1000.0f);
-
-        data_packet.voltage = voltage_18v;
-        data_packet.current = current_18v;
         
-        // package message for transport and send 
-        msg_t data_message{};
-        data_message.type = MSG_TYPE__PDB_DATA;
-        data_message.payload.pdb_data = data_packet;
-        uart1.send_message(data_message);
+        /* UART Ping Pong */ 
+        msg_t message{};
+        PDBData_t data_packet;
 
-        // char uart_message[150];
-        // std::snprintf(
-        //     uart_message,
-        //     sizeof(uart_message),
-        //     "18V Current: %ld mA | 12V Current: %ld mA\r\n",
-        //     (long)current_18v_ma,
-        //     (long)current_12v_ma);
-
-        // HAL_UART_Transmit(
-        //     &huart1,
-        //     reinterpret_cast<uint8_t*>(uart_message),
-        //     std::strlen(uart_message),
-        //     100);
-
+        // Current 18V
+        message.type = MSG_TYPE__PDB_DATA;
+        data_packet.PDBDataType = PDB18_12V__Current_B12;
+        message.payload.pdb_data = data_packet; 
+        uart1.send_message(message);
+        
+        // Current 12V
+        message.type = MSG_TYPE__PDB_DATA;
+        data_packet.PDBDataType = PDB18_12V__Voltage_B12;
+        message.payload.pdb_data = data_packet; 
+        uart1.send_message(message);
+        
         HAL_Delay(500);
     }
 }
