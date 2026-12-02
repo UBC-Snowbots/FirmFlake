@@ -109,15 +109,20 @@ extern "C" void app_main(void)
         // Convert voltage into current (Amperes).
         const float current_a = (sensor_voltage - SENSOR_VZERO) / SENSOR_SENS;
 
-        data_packet.voltage = sensor_voltage;
-        data_packet.current = current_a;
+        /* UART Ping Pong */ 
+        msg_t message{};
+        // PDBData_t data_packet;
 
+        // Current 5V
+        message.type = MSG_TYPE__PDB_DATA;
+        data_packet.PDBDataType = PDB5V__Current_B5;
+        data_packet.data = current_a;
+        message.payload.pdb_data = data_packet; 
+        UartStatus state = uart1.send_message(message);
 
-        // package message for transport and send 
-        msg_t data_message{};
-        data_message.type = MSG_TYPE__PDB_DATA;
-        data_message.payload.pdb_data = data_packet;
-        uart1.send_message(data_message);
+        // TODO: make this a different function or a lambda
+        // TODO: delete HAL delay and add voltage sensors  
+        // TODO: configure ADCs with similar settings to PDB_24V (phenomenal readings!)
 
         // Update every 500 ms.
         HAL_Delay(500);

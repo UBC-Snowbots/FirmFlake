@@ -165,7 +165,7 @@ static size_t pack_payload(const msg_t* msg, uint8_t* out, size_t cap)
         break;
     case MSG_TYPE__PDB_DATA:
         PACK(out, pos, msg->payload.pdb_data.PDBDataType);
-        PACK(out, pos, msg->payload.pdb_data.voltage);
+        PACK(out, pos, msg->payload.pdb_data.data);
         break;
 
 
@@ -213,7 +213,7 @@ static bool unpack_payload(msg_t* msg, const uint8_t* in, size_t len)
         break;
     case MSG_TYPE__PDB_DATA:
         UNPACK(in, pos, msg->payload.pdb_data.PDBDataType);
-        UNPACK(in, pos, msg->payload.pdb_data.voltage);
+        UNPACK(in, pos, msg->payload.pdb_data.data);
         break;
 
 

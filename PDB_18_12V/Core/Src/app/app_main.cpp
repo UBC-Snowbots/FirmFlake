@@ -116,24 +116,30 @@ extern "C" void app_main(void)
         const int32_t current_12v_ma = (int32_t)(
             ((voltage_12v - SENSOR_VZERO) / SENSOR_SENS) * 1000.0f);
         
-        const int32_t current_18v = (current_18v_ma / 1000.0f);
-        
+        const float current_18v = (voltage_18v - SENSOR_VZERO) / SENSOR_SENS;
+        const float current_12v = (voltage_12v - SENSOR_VZERO) / SENSOR_SENS;
+
         /* UART Ping Pong */ 
         msg_t message{};
         PDBData_t data_packet;
 
         // Current 18V
         message.type = MSG_TYPE__PDB_DATA;
-        data_packet.PDBDataType = PDB18_12V__Current_B12;
+        data_packet.PDBDataType = PDB18_12V__Current_B18;
+        data_packet.data = current_18v; 
         message.payload.pdb_data = data_packet; 
         uart1.send_message(message);
         
         // Current 12V
         message.type = MSG_TYPE__PDB_DATA;
-        data_packet.PDBDataType = PDB18_12V__Voltage_B12;
+        data_packet.PDBDataType = PDB18_12V__Current_B12;
+        data_packet.data = current_12v;
         message.payload.pdb_data = data_packet; 
         uart1.send_message(message);
         
+        // TODO: make the UART stuff lambda or a different function entirely 
+        // TODO: delete HAL delay and add voltage sensors  
+        // TODO: configure ADCs with similar settings to PDB_24V (phenomenal readings!)
         HAL_Delay(500);
     }
 }

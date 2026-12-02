@@ -118,7 +118,7 @@ typedef struct {
 
 typedef struct {
     uint8_t PDBDataType;
-    float voltage;
+    float data;
 } PDBData_t;
 
 //TODO: add PDB status struct 

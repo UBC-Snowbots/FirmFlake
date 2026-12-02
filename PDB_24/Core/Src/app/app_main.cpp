@@ -39,10 +39,13 @@ Timer second_timer(clock, true);
 // UART 
 void uart_msg_handler(const encoded_msg_t&);
 UartSTM32G4XX uart4(huart4, uart_msg_handler);
+UartSTM32G4XX uart5(huart5, uart_msg_handler);
 
 extern "C" void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart) {
   if (huart->Instance == huart4.Instance) {
     uart4.rx_interrupt_callback();
+  } else if (huart->Instance == huart5.Instance) {
+    uart5.rx_interrupt_callback();
   }
 }
 
@@ -116,6 +119,7 @@ extern "C" void app_main(void)
 {
   /* UART Init */
   uart4.init();
+  uart5.init();
   comms_set_device_id(DEVICE_ID__PDB_24V); // encode() refuses to send without this
   // comms_set_device_id(DEVICE_ID__PDB_24V);
 
@@ -176,6 +180,7 @@ extern "C" void app_main(void)
   while (1) 
   {
     uart4.process_rxbuf();
+    uart5.process_rxbuf();
     send_heartbeat();
     // Run re-calibration every minute or so
     // This is to prevent temperature drift from affecting readings
@@ -207,6 +212,25 @@ extern "C" void app_main(void)
     adc_misc.read(misc_current.adc_raw);
     misc_current.Convert_ADC_Voltage();
     misc_current.Calculate_Current();
+
+    const auto send_pdb_data = [](PDB24DataType data_type, float value) {
+      msg_t msg{};
+      msg.type = MSG_TYPE__PDB_DATA;
+      msg.payload.pdb_data.PDBDataType = static_cast<uint8_t>(data_type);
+      msg.payload.pdb_data.data = value;
+      send_msg(msg);
+    };
+
+    send_pdb_data(PDB24V__Voltage_Battery, v_bat.data);
+    HAL_Delay(5);
+    send_pdb_data(PDB24V__Current_Chassis, chassis_current.data);
+    HAL_Delay(5);
+    send_pdb_data(PDB24V__Current_Arm, arm_current.data);
+    HAL_Delay(5);
+    send_pdb_data(PDB24V__Current_Misc, misc_current.data);
+    HAL_Delay(5);
+
+    //TODO get rid of the neeed to stagger sends
   }
 }
 
