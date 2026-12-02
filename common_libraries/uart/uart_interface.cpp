@@ -1,5 +1,7 @@
 #include "uart_interface.h"
 
+
+
 UartStatus UartInterface::process_rxbuf() {
     for (;;) {
         uint8_t byte = 0;
@@ -22,10 +24,7 @@ UartStatus UartInterface::process_rxbuf() {
 
                 encoded_msg_t encoded{};
                 if (convert_from_uart(raw_frame, frame_length, &encoded)) {
-                    msg_t message{};
-                    if (decode(&encoded, &message)) {
-                        dispatch(message);
-                    }
+                    dispatch(encoded);
                 }
             }
             frame_buf_.clear();
@@ -50,9 +49,9 @@ UartStatus UartInterface::send_message(const msg_t& message) {
     return send(uart_frame, frame_length);
 }
 
-void UartInterface::dispatch(const msg_t& message) noexcept {
+void UartInterface::dispatch(const encoded_msg_t& encoded_message) noexcept {
     if (message_handler_ != nullptr) {
-        message_handler_(message);
+        message_handler_(encoded_message);
     }
 }
 
