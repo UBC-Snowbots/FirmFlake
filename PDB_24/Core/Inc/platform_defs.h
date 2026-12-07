@@ -12,16 +12,18 @@
 namespace platform {
 
     namespace can{
-        inline FDCAN_GlobalTypeDef* const instance       = FDCAN1;
+        inline FDCAN_GlobalTypeDef* const instance       = FDCAN2;
         inline constexpr uint32_t frame_format = FDCAN_FRAME_CLASSIC; // Classic, FD, and FD without bit rate switching. 
 
 
         //TODO set timing params for PDB24V. helpful calculator: https://phryniszak.github.io/stm32g-fdcan/
+        // PARAMs used: 16 Mhz, clock_divider1, 500kbit/s nominal can classic, 87.5% sampling point
+        
         // Normal CAN / Arbitration phase
-        inline constexpr uint32_t nominal_prescaler          = 1;    // Clock prescaler
-        inline constexpr uint32_t nominal_sync_jump_width    = 1;    // How many time quanta the controller can stretch/shrink to account for errors. Usually sjw = timeseg2
-        inline constexpr uint32_t nominal_timeseg_1          = 1;   
-        inline constexpr uint32_t nominal_timeseg_2          = 1;
+        inline constexpr uint32_t nominal_prescaler          = 2;    // Clock prescaler
+        inline constexpr uint32_t nominal_sync_jump_width    = 2;    // How many time quanta the controller can stretch/shrink to account for errors. Usually sjw = timeseg2
+        inline constexpr uint32_t nominal_timeseg_1          = 13;   
+        inline constexpr uint32_t nominal_timeseg_2          = 2;
 
         // Data phase only
         inline constexpr uint32_t data_prescaler          = 1;    

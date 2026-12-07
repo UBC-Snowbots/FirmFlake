@@ -15,7 +15,7 @@ enum class UartStatus {
     FRAME_ERROR // received frame is invalid. drop frame? 
 };
 
-using UartMessageHandler = void (*)(const msg_t& message);
+using UartMessageHandler = void (*)(const encoded_msg_t& message);
 
 class UartInterface {
 public:
@@ -41,7 +41,7 @@ public:
     virtual ~UartInterface() = default;
 
 protected:
-    void dispatch(const msg_t& message) noexcept;
+    void dispatch(const encoded_msg_t& message) noexcept;
     void set_message_handler(UartMessageHandler message_handler) noexcept;
 
 private:

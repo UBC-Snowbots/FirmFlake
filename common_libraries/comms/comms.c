@@ -104,6 +104,7 @@ static size_t expected_payload_len(uint16_t type)
         case MSG_TYPE__PTZ_VEL_CMD:                         return 8u;
         case MSG_TYPE__PTZ_FEEDBACK:                        return 8u;
         case MSG_TYPE__MINI_ROVER_VEL_CMD:                  return 8u;
+        case MSG_TYPE__PDB_DATA:                            return sizeof(uint8_t) + sizeof(float);
 
         //* ADD YOUR MESSAGE ABOVE THIS LINE, RETURN THE SIZE OF IT
         default:                                            return SIZE_MAX; 
@@ -162,6 +163,11 @@ static size_t pack_payload(const msg_t* msg, uint8_t* out, size_t cap)
         PACK(out, pos, msg->payload.mini_rover_velcmd.lin_vel_mps);
         PACK(out, pos, msg->payload.mini_rover_velcmd.ang_vel_degps);
         break;
+    case MSG_TYPE__PDB_DATA:
+        PACK(out, pos, msg->payload.pdb_data.PDBDataType);
+        PACK(out, pos, msg->payload.pdb_data.data);
+        break;
+
 
     //* ADD YOUR MESSAGE TYPE HERE, USING THE PACK MACRO
     default:
@@ -205,6 +211,11 @@ static bool unpack_payload(msg_t* msg, const uint8_t* in, size_t len)
         UNPACK(in, pos, msg->payload.mini_rover_velcmd.lin_vel_mps);
         UNPACK(in, pos, msg->payload.mini_rover_velcmd.ang_vel_degps);
         break;
+    case MSG_TYPE__PDB_DATA:
+        UNPACK(in, pos, msg->payload.pdb_data.PDBDataType);
+        UNPACK(in, pos, msg->payload.pdb_data.data);
+        break;
+
 
     //* ADD YOUR MESSAGE TYPE HERE, USING THE UNPACK MACRO
     default:

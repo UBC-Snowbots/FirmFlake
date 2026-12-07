@@ -44,7 +44,32 @@ enum HardwareErrorType {
     HARDWARE_ERROR_TYPE__PHYSICALLY_FUCKED, // Something physical broke (wires severed, part overheated) Usually hard to detect
 };
 
- 
+
+/*
+PDB enums:
+? Software will need to match sender ID with the correct enum to interpret this data
+*/
+enum PDB24DataType {
+    PDB24V__Voltage_Battery,
+    PDB24V__Current_Chassis,
+    PDB24V__Current_Arm,
+    PDB24V__Current_Misc,
+};
+
+enum PDB18_12VDataType {
+    PDB18_12V__Voltage_B18, // 18V Buck voltage 
+    PDB18_12V__Current_B18, // 18V Buck current 
+    PDB18_12V__Voltage_B12, // 12V Buck voltage 
+    PDB18_12V__Current_B12, // 12V Buck current 
+}; 
+
+
+enum PDB5VDataType {
+    PDB5V__Voltage_B5, // 5V Buck voltage 
+    PDB5V__Current_B5, // 5V Buck current 
+};
+
+
 // Message structures
 // Every payload must be no more than max payload size (currently 8 bytes)
 
@@ -91,9 +116,12 @@ typedef struct {
     float ang_vel_degps;
 } MiniRoverVelCmd_t;
 
+typedef struct {
+    uint8_t PDBDataType;
+    float data;
+} PDBData_t;
 
-
-
+//TODO: add PDB status struct 
 
  //** ADD NEW MESSAGE TYPEDEFS ABOVE THIS LINE
 typedef union {
@@ -105,6 +133,7 @@ typedef union {
     PTZVelCmd_t         ptz_vel_cmd;
     PTZFeedback_t       ptz_feedback;
     MiniRoverVelCmd_t   mini_rover_velcmd;
+    PDBData_t           pdb_data;
 
     //* THEN ADD YOUR MESSAGE TYPEDEF TO THIS UNION
 } Payload_t;
@@ -143,6 +172,7 @@ typedef enum {
     MSG_TYPE__PTZ_VEL_CMD,
     MSG_TYPE__PTZ_FEEDBACK,
     MSG_TYPE__MINI_ROVER_VEL_CMD,
+    MSG_TYPE__PDB_DATA,
 
     //* ADD YOUR MESSAGE NAME HERE, FOLLOWING THE NAMING PATTERN
     NUM_MSG_TYPES

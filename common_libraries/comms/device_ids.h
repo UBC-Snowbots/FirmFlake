@@ -15,6 +15,10 @@
 //#define DEVICE_ID__LED_PANEL_2 0x0102
 // ...
 
+#define DEVICE_ID__PDB_24V 0x0200
+#define DEVICE_ID__PDB_18_12V 0x0201
+#define DEVICE_ID__PDB_5V 0x0202
+
 // Will prob redefine these later
 #define DEVICE_ID__ON_BOARD_NUC_NUBS 0x0C01
 #define DEVICE_ID__CONTROL_BASE_SUC 0x0C02
