@@ -5,6 +5,9 @@
 //if an axis is within this many steps to its max/min
 #define POSITION_STEP_LIMIT_THRESHOLD 50
 
+// armFirmware.h includes this header before it declares the converters, so declare it here too.
+int degPerSecToUsecPerStep(float angle, int i);
+
 struct Axis {
 
     //variables don't get properly set here, even if "int foo = 1000;" foo will still equal 0. initilize in the main function of main.cpp
@@ -22,24 +25,23 @@ struct Axis {
     bool pulse_state;
     bool moving;
     
-    //units here are usec per step
-    int max_speed;
-    int home_speed;
+    //units here are usec per step (step timer period: lower value == faster)
     volatile int current_speed = 10000;
     volatile int target_speed = 10000;
     int max_start_speed = 20000;
-    int zero_speed = 10000; //limits minimum speed to a feasible start speed
 
-
-    int home_accel = 0;
-    int start_accel = 250; 
     int accel_slope = 10; //should stay at 1 for maximum smoothness
     int current_accel = 20000;
 
+    //units here are deg/s. max_velocity and home_velocity are the single source of truth
+    //for axis speed limits; the usec-per-step equivalents are derived below, never stored.
     float target_velocity;
     float current_velocity;
     float max_velocity;
     float home_velocity;
+
+    int maxSpeedUsec() const { return degPerSecToUsecPerStep(max_velocity, index); }
+    int homeSpeedUsec() const { return degPerSecToUsecPerStep(home_velocity, index); }
 
     int macrostep;
 

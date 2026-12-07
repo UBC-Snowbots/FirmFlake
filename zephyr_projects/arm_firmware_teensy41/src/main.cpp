@@ -668,7 +668,7 @@ void home_timer_callback(struct k_timer *timer_id)
 			if (!get_gpio(axes[i].LIMIT_PIN[0], axes[i].LIMIT_PIN[1]) && axes[i].homed == false)
 			{
 				axes[i].homing = true;
-				axes[i].target_speed = axes[i].home_speed;
+				axes[i].target_speed = axes[i].homeSpeedUsec();
 				if (axes[i].home_dir)
 				{
 					if(control_mode == VELOCITY_CONTROL){
@@ -701,7 +701,7 @@ void home_timer_callback(struct k_timer *timer_id)
 					axes[i].step_pos = 0;
 
 					if(control_mode == POSITION_CONTROL){
-					axes[i].target_speed = axes[i].max_speed;
+					axes[i].target_speed = axes[i].maxSpeedUsec();
 					axes[i].current_speed = axes[i].max_start_speed;
 					axes[i].step_des_pos = axes[i].preset_step_pos[DEFAULT_POSITION];
 					}
@@ -780,9 +780,6 @@ void parseAbsoluteTargetVelocityCmd(uint8_t cmd[RX_BUF_SIZE]){
 		// float magnitude_ = abs(des_speed_);
 		// axes[i].step_des_pos = axes[i].step_pos + pos_or_negative_float(des_speed_)*angleToSteps(5.0, i); 
 		
-		// if(degPerSecToUsecPerStep(magnitude_, i) > axes[i].max_speed){
-		// axes[i].target_speed = degPerSecToUsecPerStep(magnitude_, i);
-		// }
 			axes[i].target_velocity = atof(angle_str);
 
 		start_ptr = end_ptr + 1; // Move to the character after the comma
@@ -802,9 +799,6 @@ void parseAbsoluteTargetVelocityCmd(uint8_t cmd[RX_BUF_SIZE]){
 			// float magnitude_ = abs(des_speed_);
 			// axes[i].step_des_pos = axes[i].step_pos + pos_or_negative_float(des_speed_)*angleToSteps(5.0, i); 
 		
-			// if(degPerSecToUsecPerStep(magnitude_, i) > axes[i].max_speed){
-			// 	axes[i].target_speed = degPerSecToUsecPerStep(magnitude_, i);
-			// }
 			i++;
 		}
 	}
@@ -839,14 +833,6 @@ void parseAbsoluteTargetVelocityCmd(uint8_t cmd[RX_BUF_SIZE]){
 		}
 		return;
 	}
-
-	// for (int i = 0; i < NUM_AXES; i++)
-	// {
-	// 	axes[i].step_des_pos = angleToSteps(axes[i].des_angle_pos, i);
-	// 	//WARN
-	// 	axes[i].target_speed = axes[i].max_speed;
-
-	// }
 }
 
 void parseAbsoluteTargetPositionCmd(uint8_t cmd[RX_BUF_SIZE])
@@ -862,7 +848,7 @@ void parseAbsoluteTargetPositionCmd(uint8_t cmd[RX_BUF_SIZE])
 		char angle_str[10]; // Assume that the float will not exceed 9 characters
 		copyField(angle_str, sizeof(angle_str), start_ptr, end_ptr);
 		axes[i].des_angle_pos = atof(angle_str); // will sanitize any while space in the input. eg " 10.0" instead of "10.0" is fine
-		axes[i].target_speed = axes[i].max_speed;
+		axes[i].target_speed = axes[i].maxSpeedUsec();
 
 		start_ptr = end_ptr + 1; // Move to the character after the comma
 		i++;
@@ -913,7 +899,7 @@ void parseAbsoluteTargetPositionCmd(uint8_t cmd[RX_BUF_SIZE])
 	{
 		axes[i].step_des_pos = angleToSteps(axes[i].des_angle_pos, i);
 		//WARN
-		axes[i].target_speed = axes[i].max_speed;
+		axes[i].target_speed = axes[i].maxSpeedUsec();
 
 	}
 }
@@ -983,7 +969,7 @@ void parseIncrementalTargetPositionCmd(uint8_t cmd[RX_BUF_SIZE])
 		axes[i].step_des_pos = axes[i].step_pos + angleToSteps(angle, i);
 		//} else if(atof(angle_str) < 0){
 		// axes[i].step_des_pos = axes[i].step_pos - (int)angle;
-			axes[i].target_speed = axes[i].max_speed;
+			axes[i].target_speed = axes[i].maxSpeedUsec();
 
 		//} else{
 		// axes[i].step_des_pos = axes[i].step_pos;
@@ -1004,7 +990,7 @@ void parseIncrementalTargetPositionCmd(uint8_t cmd[RX_BUF_SIZE])
 			float angle = atof(angle_str);
 			// if(angle > 0){
 			axes[i].step_des_pos = axes[i].step_pos + angleToSteps(angle, i);
-			axes[i].target_speed = axes[i].max_speed;
+			axes[i].target_speed = axes[i].maxSpeedUsec();
 
 			// } else if(atof(angle_str) < 0){
 			// axes[i].step_des_pos = axes[i].step_pos - (int)angle;
@@ -1274,10 +1260,11 @@ void accelTimer_callback(struct k_timer *timer_id)
 				}
 
 				
-				if (axes[i].target_speed < axes[i].max_speed)
+				int max_speed_usec = axes[i].maxSpeedUsec();
+				if (axes[i].target_speed < max_speed_usec)
 				{
 					// arm target speed is past max speed
-					axes[i].target_speed = axes[i].max_speed;
+					axes[i].target_speed = max_speed_usec;
 					sendMsg("Target Speed Past Maximum\n");
 				}
 				else
@@ -1312,42 +1299,6 @@ void accelTimer_callback(struct k_timer *timer_id)
 		}
 	}
 }
-//using pointers
-// void accelTimer_callback(struct k_timer *timer_id)
-// {
-//     // Use a pointer to iterate over axes
-//     for (Axis *axis = axes; axis < axes + NUM_AXES; axis++)
-//     {
-//         if (timer_id == &(axis->accel_timer))
-//         {
-//             if (axis->target_speed < axis->max_speed)
-//             {
-//                 axis->target_speed = axis->max_speed;
-//                 sendMsg("Target Speed Past Maximum\n");
-//             }
-//             else
-//             {
-//                 char tmpmsg[TX_BUF_SIZE];
-
-//                 if (axis->target_speed > axis->current_speed)
-//                 {
-//                     // Arm needs to slow down
-//                     axis->current_speed += axis->accel_slope;
-//                  //   sprintf(tmpmsg, "Slowing axis %d, speed is %d.  \n", (int)(axis - axes) + 1, axis->current_speed);
-//                 }
-//                 else if (axis->target_speed < axis->current_speed)
-//                 {
-//                     // Arm needs to speed up
-//                     axis->current_speed -= axis->accel_slope;
-//                   //  sprintf(tmpmsg, "Speeding axis %d, speed is %d.  \n", (int)(axis - axes) + 1, axis->current_speed);
-//                 }
-//                 // else right on target
-
-//                // sendMsg(tmpmsg);
-//             }
-//         }
-//     }
-// }
 
 void set_gpio(int dev, int pin, int value)
 {
@@ -1434,7 +1385,7 @@ void stepper_timer_callback(struct k_timer *timer_id)
 				axes[i].pulse_state = !axes[i].pulse_state;
 
 				// Reset the timer
-				k_timer_start(&axes[i].stepper_timer, K_USEC(axes[i].current_speed), K_NO_WAIT);
+				k_timer_start(&axes[i].stepper_timer, K_USEC(axes[i].current_speed >> 1), K_NO_WAIT);
 			}
 			else
 			{
@@ -1603,15 +1554,8 @@ int main(void)
 	
 	// //initiate axes, im sure there is a better way to orginize all this data
 
-	// degPerSec converter functions use axes data, so need to be called after initiation//nvm
-	axes[0].max_speed = degPerSecToUsecPerStep(80.0, 0);  
-	axes[1].max_speed = degPerSecToUsecPerStep(40.0, 1);
-	axes[2].max_speed = degPerSecToUsecPerStep(60.0, 2);
-	axes[3].max_speed = degPerSecToUsecPerStep(110.0, 3);
-	axes[4].max_speed = degPerSecToUsecPerStep(90.0, 4);
-	axes[5].max_speed = degPerSecToUsecPerStep(90.0, 5);
-	axes[6].max_speed = degPerSecToUsecPerStep(90.0, 5); // Example value
-
+	// Speed limits, deg/s. These are the only place axis speed limits are set; the
+	// usec-per-step timer periods come from Axis::maxSpeedUsec() / homeSpeedUsec().
 	axes[0].max_velocity = 80.0;
 	axes[1].max_velocity = 40.0;
 	axes[2].max_velocity = 60.0;
@@ -1619,14 +1563,6 @@ int main(void)
 	axes[4].max_velocity = 90.0;
 	axes[5].max_velocity = 90.0;
 	axes[6].max_velocity = 90.0; // Example value
-
-	axes[0].home_speed = degPerSecToUsecPerStep(20.0, 0);
-	axes[1].home_speed = degPerSecToUsecPerStep(14.0, 1);
-	axes[2].home_speed = degPerSecToUsecPerStep(20.0, 2);
-	axes[3].home_speed = degPerSecToUsecPerStep(20.0, 3);
-	axes[4].home_speed = degPerSecToUsecPerStep(40.0, 4);
-	axes[5].home_speed = degPerSecToUsecPerStep(20.0, 5);
-	axes[6].home_speed = degPerSecToUsecPerStep(20.0, 5); // Example value
 
 	axes[0].home_velocity = 15.0;
 	axes[1].home_velocity = 10.0;
@@ -1695,10 +1631,9 @@ int main(void)
 	for (int i = 0; i < NUM_AXES; i++)
 	{
 		axes[i].dir = !axes[i].home_dir;
-		axes[i].target_speed = axes[i].home_speed;
+		axes[i].target_speed = axes[i].homeSpeedUsec();
 		axes[i].target_velocity = 00.00;
 		axes[i].current_velocity = 00.00;
-		axes[i].zero_speed = degPerSecToUsecPerStep(0.01, i);
 		axes[i].current_speed = axes[i].max_start_speed;
 		k_timer_init(&axes[i].stepper_timer, stepper_timer_callback, NULL);
 		k_timer_init(&axes[i].accel_timer, accelTimer_callback, NULL);
